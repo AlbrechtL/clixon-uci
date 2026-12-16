@@ -1,0 +1,17 @@
+[package]
+name = "clixon-uci-plugin"
+description = "clixon backend plugin with OpenWrt's UCI as the single source of truth"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+clixon-plugin = { path = "../clixon-plugin" }
+uci = { path = "../uci" }
+uci-model = { path = "../uci-model" }
+libc = "0.2"

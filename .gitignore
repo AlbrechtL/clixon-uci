@@ -1,0 +1,12 @@
+/target/
+/build/
+__pycache__/
+.pytest_cache/
+# OpenWrt package build with USE_SOURCE_DIR pointing here
+/.openwrt-build/
+/ipkg-*/
+/.built*
+/.prepared*
+/.configured*
+/.pkgdir/
+/.quilt_checked

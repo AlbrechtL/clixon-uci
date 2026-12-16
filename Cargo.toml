@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+# The clixon and libuci crates link libraries that exist on the target and in
+# the OpenWrt staging directory, usually not on the host. "cargo test" builds
+# just the pure crates.
+default-members = ["crates/uci-model"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/AlbrechtL/clixon-uci"
+rust-version = "1.85"
+
+[workspace.dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+# Flash is the constraint on small switches (16 MiB SPI-NOR). panic stays
+# "unwind": every clixon callback is wrapped in catch_unwind, so a panic
+# fails the transaction instead of aborting clixon_backend.
+opt-level = "s"
+lto = true
+codegen-units = 1

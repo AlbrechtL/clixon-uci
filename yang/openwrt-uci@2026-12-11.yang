@@ -1,0 +1,163 @@
+module openwrt-uci {
+  yang-version 1.1;
+  namespace "urn:openwrt:yang:uci";
+  prefix uci;
+
+  organization "clixon-uci";
+  contact "https://github.com/AlbrechtL/clixon-uci";
+  description
+    "OpenWrt's UCI configuration, generically: every package in
+     /etc/config that has no module of its own (openwrt-<package>).
+
+     UCI is the single source of truth: this configuration is read from
+     /etc/config and written back to it on commit, after which procd
+     reloads the services of the changed packages (reload_config). Changes
+     made with LuCI or the uci command show up here.
+
+     Section and option names consist of letters, digits and _. Anonymous
+     sections get a name of their own the first time the backend reads
+     them, e.g. rule_Allow_Ping or rule3.
+
+     This module also defines the groupings typed modules use for what
+     they do not model.";
+
+  revision 2026-12-11 {
+    description
+      "Initial revision.";
+  }
+
+  typedef uci-name {
+    type string {
+      pattern '[A-Za-z0-9_]+';
+    }
+    description
+      "A section or option name.";
+  }
+
+  typedef uci-package-name {
+    type string {
+      pattern '[A-Za-z0-9_\-]+';
+    }
+    description
+      "A package name: the name of a file in /etc/config.";
+  }
+
+  typedef uci-type {
+    type string {
+      pattern '[!-~]+';
+    }
+    description
+      "A section type: printable ASCII, no spaces.";
+  }
+
+  typedef uci-bool {
+    type string {
+      pattern '0|1|off|on|no|yes|false|true|disabled|enabled';
+    }
+    description
+      "A UCI boolean, spelled as UCI and the shell's config_get_bool
+       accept it. Kept as written, so an untouched 'yes' stays 'yes'.";
+  }
+
+  grouping options {
+    description
+      "Options and lists of a section.";
+    list option {
+      key "name";
+      description
+        "option <name> '<value>'";
+      leaf name {
+        type uci-name;
+      }
+      leaf value {
+        type string;
+        mandatory true;
+      }
+    }
+    list list {
+      key "name";
+      description
+        "list <name> '<value>', once per value.";
+      leaf name {
+        type uci-name;
+      }
+      leaf-list value {
+        type string;
+        ordered-by user;
+        min-elements 1;
+      }
+    }
+  }
+
+  grouping section {
+    description
+      "A section: config <type> '<name>'.";
+    leaf name {
+      type uci-name;
+    }
+    leaf type {
+      type uci-type;
+      mandatory true;
+    }
+    uses options;
+  }
+
+  grouping extra-options {
+    description
+      "What a typed section holds beyond its module: options the module does
+       not model, or whose value does not fit the module's type. Kept here
+       so that no UCI value is lost.";
+    list extra-option {
+      key "name";
+      leaf name {
+        type uci-name;
+      }
+      leaf value {
+        type string;
+        mandatory true;
+      }
+    }
+    list extra-list {
+      key "name";
+      leaf name {
+        type uci-name;
+      }
+      leaf-list value {
+        type string;
+        ordered-by user;
+        min-elements 1;
+      }
+    }
+  }
+
+  grouping extra-sections {
+    description
+      "Sections of types a typed module does not model.";
+    list extra-section {
+      key "name";
+      ordered-by user;
+      uses section;
+    }
+  }
+
+  container uci {
+    description
+      "Packages without a module of their own.";
+    list package {
+      key "name";
+      description
+        "/etc/config/<name>. Packages are not created or removed here: the
+         file must exist.";
+      leaf name {
+        type uci-package-name;
+      }
+      list section {
+        key "name";
+        ordered-by user;
+        description
+          "The sections, in the order UCI has them.";
+        uses section;
+      }
+    }
+  }
+}

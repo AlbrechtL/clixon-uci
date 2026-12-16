@@ -1,0 +1,11 @@
+<clixon-config xmlns="http://clicon.org/config">
+  <autocli>
+    <!-- CLI commands for the UCI modules only. -->
+    <module-default>false</module-default>
+    <rule>
+      <name>openwrt</name>
+      <operation>enable</operation>
+      <module-name>openwrt-*</module-name>
+    </rule>
+  </autocli>
+</clixon-config>
